@@ -1,0 +1,36 @@
+name: 'dbt_cx'
+version: '1.0.0'
+config-version: 2
+
+profile: 'DBT_CX'   # MAIÚSCULO, igual ao profiles.yml
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Variáveis do projeto. Nada de data ou lista fixa dentro dos modelos.
+vars:
+  # Abaixo deste número de respostas no mês, o NPS do mês sai com aviso de base pequena.
+  cx_base_pequena: 30
+
+models:
+  dbt_cx:
+    stg:
+      +schema: STG
+      +materialized: view
+    trusted:
+      +schema: TRUSTED
+      +materialized: table
+    refined:
+      +schema: REFINED
+      +materialized: table
+
+seeds:
+  dbt_cx:
+    +schema: STG
+    +delimiter: ';'

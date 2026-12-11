@@ -1,0 +1,16 @@
+version: 2
+
+seeds:
+  - name: dim_cx_unidade
+    description: >
+      Unidades com pesquisa de NPS no piloto. Lista mantida à mão.
+      Unidade nova = nova linha aqui e depois `seed --select dim_cx_unidade`
+      (o build não recarrega seeds).
+    config:
+      column_types:
+        cd_unidade: varchar
+        ds_unidade: varchar
+        ds_frente: varchar
+    columns:
+      - name: ds_unidade
+        data_tests: [unique, not_null]

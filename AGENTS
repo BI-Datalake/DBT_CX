@@ -1,0 +1,40 @@
+# AGENTS.md — DBT_CX
+
+Contexto fixo para o agente do Snowflake (Cortex Code). Lido em toda conversa. Mover este arquivo para a **raiz do workspace**.
+
+## O que é
+Projeto dbt do CX da AFIP: trata as respostas das pesquisas de experiência do cliente (Sono e Check-up) e calcula o NPS. A saída alimenta um relatório mensal por e-mail.
+Piloto (janeiro/2027): só **NPS**. CSAT, taxa de resposta, setor e outras unidades ficam para depois.
+
+## Ambiente
+- Database `DB_CX`, warehouse `CX_WH` (X-SMALL), role `SYSADMIN`.
+- Schemas: `RAW` (origem, fora do dbt), `STG`, `TRUSTED`, `REFINED` (dbt), `APP` (fora do dbt: objeto DBT deployado, procedures, tasks, log).
+- A pasta `app/` é o Streamlit de importação. **Não é do dbt: não alterar.**
+
+## Regras fixas
+1. Origens só por `source()`; o RAW nunca é alterado.
+2. STG limpa e padroniza. TRUSTED aplica regra de negócio. REFINED expõe só `fct_` e `dim_`.
+3. Nada de data ou lista fixa no SQL: use `var()` ou seed.
+4. Sem DROP, TRUNCATE ou DELETE fora de STG, TRUSTED e REFINED sem autorização.
+5. Nunca enviar e-mail real, ligar tasks ou criar warehouse sem pedido explícito. Prévia de relatório é sempre sem envio.
+6. E-mails de destinatários nunca entram no git: só na tabela de configuração em `APP`.
+7. Seeds usam `;` e `column_types varchar`. O `build` não recarrega seed: use `seed --select`.
+8. No campo de argumentos do Workspace **não** digite `run`, `build` ou `test`: só `--select ...`.
+
+## Regras de negócio estáveis
+- Grupo de NPS: 9-10 promotor, 7-8 neutro, 0-6 detrator. NPS = (promotores - detratores) / total × 100. Neutros só entram no total.
+- Base pequena: menos de `var('cx_base_pequena')` (30) respostas no mês.
+- Duplicata provável: mesma unidade + dia + celular + nota; fica a primeira. Resposta sem celular nunca é duplicata.
+- Nome e celular completos só na TRUSTED. A REFINED não tem dado pessoal.
+
+## Números de referência (jan–out/2026)
+| Unidade | Respostas | Promotores | Neutros | Detratores | NPS |
+|---|---|---|---|---|---|
+| Check-up | 294 | 265 | 19 | 10 | 86,7 |
+| Marselhesa | 2.207 | 1.903 | 207 | 97 | 81,8 |
+| Napoleão | 207 | 160 | 34 | 13 | 71,0 |
+
+Duplicatas descartadas: 5 (4 Marselhesa, 1 Check-up).
+
+## Convenções
+Nomes: `stg_`, `trs_`, `fct_`, `dim_`. CTEs: imports → lógica → `final` → `select * from final`. Sem ORDER BY. Cabeçalho do SQL com grão e regra. Testes em `data_tests:`. Testes singulares em `tests/assert_*.sql`.

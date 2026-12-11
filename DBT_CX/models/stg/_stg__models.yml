@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: stg_cx_pesq_sono
+    description: Stage do Sono. Colunas renomeadas, texto limpo, celular só com dígitos.
+    columns:
+      - name: id_resposta
+        data_tests: [unique, not_null]
+
+  - name: stg_cx_pesq_checkup
+    description: Stage do Check-up. Mesmas colunas do Sono.
+    columns:
+      - name: id_resposta
+        data_tests: [unique, not_null]

@@ -1,0 +1,27 @@
+definition_version: 2
+entities:
+  Importa_Arquivos_CX:
+    type: streamlit
+    meta:
+      use_mixins:
+        - streamlit_shared
+    identifier:
+      name: ''
+      database: DB_CX
+      schema: RAW
+mixins:
+  streamlit_shared:
+    artifacts:
+      - pyproject.toml
+      - streamlit_app.py
+      - .streamlit/config.toml
+    title: IMPORTA_ARQUIVOS_CX
+    query_warehouse: COMPUTE_WH
+    compute_pool: SYSTEM_COMPUTE_POOL_CPU
+    meta:
+      role: SYSADMIN
+    external_access_integrations:
+      - PYPI_ACCESS_INTEGRATION
+    artifact_repositories:
+      - SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY
+    main_file: streamlit_app.py

@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: cx_raw
+    description: >
+      Camada raw do CX. Alimentada pelo app Streamlit de importação (pasta app).
+      Somente leitura: o dbt nunca altera estas views.
+      As views VIGENTE devolvem a versão mais recente de cada resposta, sem as REMOVIDO.
+    database: DB_CX
+    schema: RAW
+    tables:
+      - name: vw_cx_pesq_sono_vigente
+        description: Instituto do Sono (Marselhesa e Napoleão), última versão de cada resposta.
+      - name: vw_cx_pesq_checkup_vigente
+        description: Check-up, última versão de cada resposta (chave por conteúdo, sem ID do BI).

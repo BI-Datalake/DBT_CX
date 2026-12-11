@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: trs_cx_nps_resposta
+    description: >
+      Uma linha por resposta (Sono e Check-up), com dados pessoais completos.
+      Traz o grupo de NPS e a marca de duplicidade provável.
+    columns:
+      - name: id_resposta
+        data_tests: [unique, not_null]
+      - name: ds_frente
+        data_tests:
+          - accepted_values:
+              values: ['SONO', 'CHECKUP']
+      - name: ds_unidade
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_cx_unidade')
+              field: ds_unidade
+      - name: vl_nps
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+              quote: false
+      - name: ds_grupo_nps
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['PROMOTOR', 'NEUTRO', 'DETRATOR']

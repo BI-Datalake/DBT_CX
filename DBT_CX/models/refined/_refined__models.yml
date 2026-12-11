@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fct_cx_nps_resposta
+    description: Fato do relatório. Uma linha por resposta válida, sem nome e sem celular, sem duplicatas.
+    columns:
+      - name: id_resposta
+        data_tests: [unique, not_null]
+
+  - name: fct_cx_nps_mensal
+    description: NPS por unidade e mês, com variação contra o mês anterior e aviso de base pequena.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ds_unidade, dt_mes_referencia]
+    columns:
+      - name: ds_unidade
+        data_tests: [not_null]
+      - name: dt_mes_referencia
+        data_tests: [not_null]
+
+  - name: fct_cx_nps_acumulado_ano
+    description: NPS acumulado no ano por unidade, com a divisão em promotores, neutros e detratores.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ds_unidade, nr_ano]

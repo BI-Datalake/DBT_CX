@@ -1,0 +1,14 @@
+# Sem senha, authenticator ou env_var (padrão do DBT_CUSTOS).
+# account e user são só placeholders: o workspace do Snowflake preenche a conexão sozinho.
+DBT_CX:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "not needed"
+      user: "not needed"
+      role: SYSADMIN
+      warehouse: CX_WH
+      database: DB_CX
+      schema: STG
+      threads: 4
